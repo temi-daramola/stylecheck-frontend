@@ -60,7 +60,7 @@ export const LoginPage = () => {
       </form>
 
       <Text mt="8" textAlign="center" fontSize="14px" color={COLORS.body.muted}>
-        Need access? Contact your administrator.
+        Need access? Contact the project owner.
       </Text>
     </AuthSplitLayout>
   );
