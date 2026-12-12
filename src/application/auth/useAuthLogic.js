@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { setup } from '@/adapters/http';
 import { useClearCache } from '@/adapters/query';
+import { getItem, setItem, removeItem } from '@/adapters/storage';
 import { loginRequest, refreshRequest, logoutRequest } from '@/modules/auth';
 import { getTokenExpiry } from './getTokenExpiry.js';
 
@@ -9,6 +10,13 @@ const MIN_REFRESH_DELAY_MS = 5 * 1000;
 const RETRY_REFRESH_MS = 30 * 1000;
 const UNAUTHORIZED_CODE = 'UNAUTHORIZED';
 const FALLBACK_ERROR = 'Could not check your session. Please try again.';
+// The long-lived refresh token, kept so a reload stays signed in (the backend is on another site, so a cookie is
+// dropped by many browsers). The short-lived access token stays in memory only.
+const REFRESH_TOKEN_KEY = 'stylecheck.refreshToken';
+
+const storeRefreshToken = (token) => (token ? setItem(REFRESH_TOKEN_KEY, token) : undefined);
+const storedRefreshToken = () => getItem(REFRESH_TOKEN_KEY);
+const forgetRefreshToken = () => removeItem(REFRESH_TOKEN_KEY);
 
 export const AUTH_STATUS = Object.freeze({
   UNKNOWN: 'unknown',
@@ -19,9 +27,9 @@ export const AUTH_STATUS = Object.freeze({
 });
 
 /**
- * httpOnly-cookie session: the refresh token is invisible to this code, only the short-lived
- * access token is held (in memory). Refresh tokens are single-use, so every refresh goes through
- * one shared in-flight promise: two concurrent refreshes would look like token theft to the backend.
+ * Session: the short-lived access token is held in memory; the refresh token is kept in localStorage and sent
+ * to renew it (also on reload). Refresh tokens are single-use, so every refresh goes through one shared
+ * in-flight promise: two concurrent refreshes would look like token theft to the backend.
  */
 export const useAuthLogic = () => {
   const [user, setUser] = useState(null);
@@ -53,7 +61,8 @@ export const useAuthLogic = () => {
   );
 
   const applySession = useCallback(
-    ({ account, accessToken }) => {
+    ({ account, accessToken, refreshToken }) => {
+      storeRefreshToken(refreshToken);
       tokenRef.current = accessToken;
       setUser(account);
       setStatus(AUTH_STATUS.AUTHENTICATED);
@@ -66,6 +75,7 @@ export const useAuthLogic = () => {
   const endSession = useCallback(
     ({ expired }) => {
       clearTimer();
+      forgetRefreshToken();
       tokenRef.current = null;
       setUser(null);
       setStatus(AUTH_STATUS.UNAUTHENTICATED);
@@ -78,7 +88,7 @@ export const useAuthLogic = () => {
   const refreshSession = useCallback(() => {
     if (refreshInFlightRef.current) return refreshInFlightRef.current;
 
-    refreshInFlightRef.current = refreshRequest()
+    refreshInFlightRef.current = refreshRequest(storedRefreshToken())
       .then((response) => {
         applySession(response.data);
         return true;
@@ -126,7 +136,7 @@ export const useAuthLogic = () => {
 
   const logout = useCallback(async () => {
     try {
-      await logoutRequest();
+      await logoutRequest(storedRefreshToken());
     } catch {
       // Best effort: clear the client state regardless of whether the server call succeeded.
     }
@@ -139,10 +149,11 @@ export const useAuthLogic = () => {
 
     setStatus(AUTH_STATUS.CHECKING);
     setAutoLoginError('');
-    autoLoginInFlightRef.current = refreshRequest()
+    autoLoginInFlightRef.current = refreshRequest(storedRefreshToken())
       .then((response) => applySession(response.data))
       .catch((error) => {
         if (error?.code === UNAUTHORIZED_CODE) {
+          forgetRefreshToken();
           setStatus(AUTH_STATUS.UNAUTHENTICATED);
         } else {
           setStatus(AUTH_STATUS.ERROR);

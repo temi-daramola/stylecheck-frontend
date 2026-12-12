@@ -1,4 +1,4 @@
-// localStorage, wrapped for consistency. Not used for auth: the session lives in an httpOnly cookie.
+// localStorage, wrapped for consistency. Holds the session's refresh token (see application/auth/useAuthLogic.js).
 const safely = (action, fallback) => {
   try {
     return action();
