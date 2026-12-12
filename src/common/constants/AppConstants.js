@@ -26,6 +26,7 @@ export const API_PATHS = Object.freeze({
   LOGOUT: '/auth/logout',
   FORGOT_PASSWORD: '/auth/forgot-password',
   ADMIN_SUPERVISORS: '/admin/supervisors',
+  ADMIN_ACCOUNTS: '/admin/accounts',
   adminInvite: (id) => `/admin/supervisors/${id}/invite`,
   adminActive: (id) => `/admin/supervisors/${id}/active`,
   RESET_PASSWORD: '/auth/reset-password',

@@ -10,6 +10,8 @@ export const AdminConstants = Object.freeze({
     INVITE_FALLBACK_ERROR: 'The invitation could not be sent.',
     UPDATE_FALLBACK_ERROR: 'The account could not be updated.',
     INVITE_SENT: 'Invitation sent',
+    PASSWORD_REQUIRED: 'Enter a password',
+    ACCOUNT_FALLBACK_ERROR: 'The account could not be created.',
   }),
   CONFIRM_DEACTIVATE: (name) => ({
     title: 'Deactivate this supervisor?',
