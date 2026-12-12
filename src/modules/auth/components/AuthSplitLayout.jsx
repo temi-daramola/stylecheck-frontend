@@ -12,7 +12,6 @@ export const AuthSplitLayout = ({ children }) => (
       display={{ base: 'none', lg: 'flex' }}
       flex="1.1"
       direction="column"
-      justify="space-between"
       bg={COLORS.navy.base}
       color={COLORS.stage.base}
       px="16"
@@ -25,7 +24,7 @@ export const AuthSplitLayout = ({ children }) => (
         <Text fontSize="22px" fontWeight="700" letterSpacing="-0.02em">StyleCheck</Text>
       </HStack>
 
-      <Box maxW="520px">
+      <Box maxW="520px" my="auto">
         <HStack
           display="inline-flex"
           gap="2"
@@ -48,15 +47,6 @@ export const AuthSplitLayout = ({ children }) => (
         </Heading>
         <Text fontSize="17px" lineHeight="1.6" color={COLORS.secondary.subtle}>{HERO.SUBTITLE}</Text>
       </Box>
-
-      <HStack gap="14" pt="8" borderTopWidth="1px" borderColor={COLORS.navy.dark}>
-        {HERO.STATS.map((stat) => (
-          <Box key={stat.label}>
-            <Text fontSize="30px" fontWeight="800">{stat.value}</Text>
-            <Text fontSize="13px" color={COLORS.secondary.subtle}>{stat.label}</Text>
-          </Box>
-        ))}
-      </HStack>
     </Flex>
 
     <Flex flex="1" align="center" justify="center" bg={COLORS.stage.base} px="8" py="12">

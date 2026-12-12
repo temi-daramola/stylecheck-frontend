@@ -4,11 +4,6 @@ export const AuthConstants = Object.freeze({
     BADGE: 'AI-Powered Compliance',
     TITLE: 'Ensure Every Document Meets the Standard',
     SUBTITLE: "Instantly check student project documents against your institution's style manual with AI precision.",
-    STATS: Object.freeze([
-      { value: '98%', label: 'Accuracy Rate' },
-      { value: '2s', label: 'Average Check Time' },
-      { value: '500+', label: 'Documents Checked' },
-    ]),
   }),
   MESSAGES: Object.freeze({
     EMAIL_REQUIRED: 'Email is required',
