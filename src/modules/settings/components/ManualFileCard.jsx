@@ -2,6 +2,43 @@ import { Flex, Box, Text, Button, HStack, InlineAlert } from '@/common/component
 import { COLORS } from '@/common/constants';
 import { DocumentIcon, SuccessIcon, WarningIcon, RefreshIcon } from '@/adapters/icons';
 import { formatBytes, formatLongDate, MANUAL_STATE } from '@/common/utils';
+import { splitManualRules } from '@/modules/settings/utils/ManualRules.js';
+import { SettingsConstants } from '@/modules/settings/constants/SettingsConstants.js';
+
+const { MESSAGES } = SettingsConstants;
+
+const RuleSource = ({ sourceRef }) =>
+  sourceRef ? <Text as="span" color={COLORS.body.muted}> [{sourceRef.replace(/^\[|\]$/g, '')}]</Text> : null;
+
+const CheckedRules = ({ rules }) => (
+  <Box as="ol" mt="2" ps="5">
+    {rules.map((rule) => (
+      <Box as="li" key={rule.ruleId} py="1" fontSize="14px" color={COLORS.body.base}>
+        <Text as="span" fontWeight="600">{rule.ruleName}</Text>
+        <RuleSource sourceRef={rule.sourceRef} />
+        <Text as="span" color={COLORS.body.muted}>: {rule.description}</Text>
+      </Box>
+    ))}
+  </Box>
+);
+
+/** The rules left out of every check, each with the reason, so the owner can confirm nothing was dropped wrongly. */
+const ExcludedRules = ({ rules }) => (
+  <Box mt="4" pt="3" borderTopWidth="1px" borderColor={COLORS.secondary.subtle}>
+    <Text fontSize="13px" fontWeight="700" color={COLORS.body.heading}>{MESSAGES.EXCLUDED_TITLE} ({rules.length})</Text>
+    <Text mt="1" fontSize="13px" color={COLORS.body.muted}>{MESSAGES.EXCLUDED_DESCRIPTION}</Text>
+    <Box as="ul" mt="2" ps="5">
+      {rules.map((rule) => (
+        <Box as="li" key={rule.ruleId} py="1" fontSize="14px" color={COLORS.body.muted}>
+          <Text as="span" fontWeight="600">{rule.ruleName}</Text>
+          <RuleSource sourceRef={rule.sourceRef} />
+          <Text as="span">: {rule.description}</Text>
+          <Text fontSize="13px" color={COLORS.warning.base}>Why: {rule.exclusionReason}</Text>
+        </Box>
+      ))}
+    </Box>
+  </Box>
+);
 
 const StatusBadge = ({ state }) =>
   state === MANUAL_STATE.READY ? (
@@ -22,6 +59,10 @@ export const ManualFileCard = ({ manual, state, isRulesOpen, onToggleRules, onPr
   const isReady = state === MANUAL_STATE.READY;
   const waitingName = isReady ? manual.pending?.fileName : manual.fileName;
   const needsProcessing = !isReady || Boolean(manual.pending);
+  const { checked, excluded } = splitManualRules(manual.rules);
+  const ruleSummary = excluded.length
+    ? ` · ${checked.length} rules checked, ${excluded.length} not checked in chapters`
+    : ` · ${checked.length} rules checked`;
 
   return (
     <Box borderRadius="14px" borderWidth="1px" borderColor={COLORS.secondary.subtle} bg={COLORS.stage.surface}>
@@ -33,7 +74,7 @@ export const ManualFileCard = ({ manual, state, isRulesOpen, onToggleRules, onPr
           <Text fontWeight="600" color={COLORS.body.heading} truncate>{manual.fileName}</Text>
           <Text fontSize="13px" color={COLORS.body.muted}>
             Uploaded on {formatLongDate(manual.uploadDate)} · {manual.fileType.toUpperCase()} · {formatBytes(manual.fileSize)}
-            {isReady && ` · ${manual.rules.length} rules found`}
+            {isReady && ruleSummary}
           </Text>
         </Box>
         <StatusBadge state={state} />
@@ -45,17 +86,9 @@ export const ManualFileCard = ({ manual, state, isRulesOpen, onToggleRules, onPr
             {isRulesOpen ? 'Hide extracted rules' : 'View extracted rules'}
           </Button>
           {isRulesOpen && (
-            <Box as="ol" mt="2" ps="5" maxHeight="260px" overflowY="auto">
-              {manual.rules.map((rule) => (
-                <Box as="li" key={rule.ruleId} py="1" fontSize="14px" color={COLORS.body.base}>
-                  <Text as="span" fontWeight="600">{rule.ruleName}</Text>
-                  {rule.sourceRef && <Text as="span" color={COLORS.body.muted}> [{rule.sourceRef.replace(/^\[|\]$/g, '')}]</Text>}
-                  <Text as="span" color={COLORS.body.muted}>: {rule.description}</Text>
-                  {rule.verifiability === 'not-verifiable' && (
-                    <Text as="span" fontSize="12px" color={COLORS.warning.base}> (checked by hand, not by the app)</Text>
-                  )}
-                </Box>
-              ))}
+            <Box maxHeight="360px" overflowY="auto">
+              <CheckedRules rules={checked} />
+              {excluded.length > 0 && <ExcludedRules rules={excluded} />}
             </Box>
           )}
         </Box>

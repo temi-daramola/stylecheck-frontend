@@ -3,6 +3,8 @@ export const SettingsConstants = Object.freeze({
   MIN_TEXT_LENGTH: 200,
   MAX_TEXT_LENGTH: 500000,
   FILE_TYPES: Object.freeze({ PDF: 'pdf', DOCX: 'docx' }),
+  // Rules never checked on a chapter. 'not-verifiable' is how manuals processed before 'not-applicable' marked them.
+  EXCLUDED_VERIFIABILITY: Object.freeze(['not-applicable', 'not-verifiable']),
   // Errors that mean the request was refused before anything was saved; every other upload error happened
   // after the file was saved on the server.
   NOT_SAVED_CODES: Object.freeze(['VALIDATION_ERROR', 'UNAUTHORIZED', 'FORBIDDEN', 'RATE_LIMITED', 'NETWORK_ERROR', 'UNEXPECTED_RESPONSE']),
@@ -22,5 +24,9 @@ export const SettingsConstants = Object.freeze({
     UPLOAD_FALLBACK_ERROR: 'The style manual could not be processed. Please try again.',
     PREFERENCE_FALLBACK_ERROR: 'Could not save your preference.',
     PREFERENCE_SAVED: 'Preference saved',
+    EXCLUDED_TITLE: 'Not checked in chapters',
+    EXCLUDED_DESCRIPTION:
+      'These rules are in the style manual but never apply to a chapter submitted during supervision: they concern printing, binding, submission or approval, or pages that only exist in the final compiled project. They are left out of every check.',
+    LEGACY_EXCLUSION_REASON: 'Concerns something physical or administrative. Process the manual again to see a specific reason.',
   }),
 });
