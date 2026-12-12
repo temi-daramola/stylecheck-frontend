@@ -1,6 +1,5 @@
 export { useManualGate } from './useManualGate.js';
 export { useRecentChecks } from './useRecentChecks.js';
-export { useShowScorePreference } from './useShowScorePreference.js';
 export { useStudentDocument } from './useStudentDocument.js';
 export { useCheckUpload } from './useCheckUpload.js';
 export { usePendingCheck } from './usePendingCheck.js';

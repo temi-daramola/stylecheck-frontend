@@ -8,7 +8,7 @@ import { useDashboardPageController } from '@/modules/checks/controllers/dashboa
 import { ChecksConstants } from '@/modules/checks/constants/ChecksConstants.js';
 
 export const DashboardPage = () => {
-  const { userName, greeting, gate, lockPresentation, form, document, upload, pendingCheck, recent, showScore, goToSettings } =
+  const { userName, greeting, gate, lockPresentation, form, document, upload, pendingCheck, recent, goToSettings } =
     useDashboardPageController();
   const isLocked = gate.lock !== ChecksConstants.LOCK.NONE;
 
@@ -48,7 +48,7 @@ export const DashboardPage = () => {
       <Box>
         <Heading as="h2" fontSize="19px" fontWeight="700" color={COLORS.body.heading} mb="4">Recent Checks</Heading>
         <DataGate isLoading={recent.isLoading} isError={recent.isError} error={recent.error} onRetry={recent.retry} errorTitle="Couldn't load recent checks" skeletonType="list">
-          <RecentChecksList checks={recent.checks} showScore={showScore} />
+          <RecentChecksList checks={recent.checks} />
         </DataGate>
       </Box>
     </Stack>

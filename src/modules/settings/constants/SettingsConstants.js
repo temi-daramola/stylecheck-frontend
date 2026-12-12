@@ -10,7 +10,6 @@ export const SettingsConstants = Object.freeze({
   NOT_SAVED_CODES: Object.freeze(['VALIDATION_ERROR', 'UNAUTHORIZED', 'FORBIDDEN', 'RATE_LIMITED', 'NETWORK_ERROR', 'UNEXPECTED_RESPONSE']),
   PREFERENCES: Object.freeze([
     { key: 'emailNotifications', label: 'Email notifications for completed checks' },
-    { key: 'showScoreOnDashboard', label: 'Show compliance score on dashboard' },
   ]),
   MESSAGES: Object.freeze({
     UNSUPPORTED_TYPE: 'Only PDF or DOCX files are supported.',

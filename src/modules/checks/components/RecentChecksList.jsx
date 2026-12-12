@@ -1,13 +1,12 @@
 import { Stack, Flex, Box, Text, Link, Avatar, StatusNotify } from '@/common/components';
 import { COLORS, ROUTES } from '@/common/constants';
 import { formatRelativeDate } from '@/common/utils';
-import { getScoreTone, getBandTone } from '@/modules/checks/utils/ScoreStyles.js';
+import { getBandTone } from '@/modules/checks/utils/ScoreStyles.js';
 
 /**
- * Recent checks. `showScore` (the supervisor's preference) swaps the numeric score for the band label,
- * so the row always conveys the outcome, in the same compliance color.
+ * Recent checks. Each row shows the outcome as its compliance band, in the band's color.
  */
-export const RecentChecksList = ({ checks, showScore }) => {
+export const RecentChecksList = ({ checks }) => {
   if (checks.length === 0) {
     return (
       <StatusNotify state="empty" title="No checks yet" message="Run your first compliance check above and it will appear here." />
@@ -17,7 +16,7 @@ export const RecentChecksList = ({ checks, showScore }) => {
   return (
     <Stack gap="3" as="ul" listStyleType="none" m="0" p="0">
       {checks.map((check) => {
-        const tone = COLORS[showScore ? getScoreTone(check.complianceScore) : getBandTone(check.complianceBand)].base;
+        const tone = COLORS[getBandTone(check.complianceBand)].base;
         return (
           <Flex as="li" key={check.id} align="center" gap="4" px="5" py="4" bg={COLORS.stage.base} borderRadius="14px" borderWidth="1px" borderColor={COLORS.secondary.subtle}>
             <Avatar name={check.studentName} subtle size="md" />
@@ -26,7 +25,7 @@ export const RecentChecksList = ({ checks, showScore }) => {
               <Text fontSize="14px" color={COLORS.body.muted}>{check.chapterSection}</Text>
             </Box>
             <Text fontWeight="700" color={tone} flexShrink={0}>
-              {showScore ? `${check.complianceScore}/100` : check.complianceBand}
+              {check.complianceBand}
             </Text>
             <Text display={{ base: 'none', md: 'block' }} fontSize="14px" color={COLORS.body.muted} minWidth="120px" textAlign="right">
               {formatRelativeDate(check.checkDate)}

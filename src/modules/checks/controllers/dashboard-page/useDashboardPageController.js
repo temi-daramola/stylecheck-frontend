@@ -4,7 +4,6 @@ import { ROUTES } from '@/common/constants';
 import {
   useManualGate,
   useRecentChecks,
-  useShowScorePreference,
   useStudentDocument,
   useCheckUpload,
   usePendingCheck,
@@ -19,7 +18,6 @@ export const useDashboardPageController = () => {
 
   const gate = useManualGate();
   const recent = useRecentChecks();
-  const showScore = useShowScorePreference();
   const document = useStudentDocument();
   const upload = useCheckUpload();
   const pendingCheck = usePendingCheck();
@@ -43,7 +41,6 @@ export const useDashboardPageController = () => {
     upload,
     pendingCheck,
     recent,
-    showScore,
     goToSettings: () => goTo(ROUTES.SETTINGS),
     goToResult: (checkId) => goTo(ROUTES.results(checkId)),
   };
